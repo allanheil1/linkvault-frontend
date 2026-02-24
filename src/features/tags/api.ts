@@ -20,5 +20,6 @@ export function deleteTag(fetcher: Fetcher, id: string) {
 }
 
 export function listPopularTags(fetcher: Fetcher) {
-  return fetcher<Tag[]>(`/tags/popular`);
+  return fetcher<Tag[]>(`/stats/popular-tags`);
 }
+

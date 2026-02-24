@@ -8,5 +8,6 @@ export function fetchOverview(fetcher: Fetcher) {
 }
 
 export function fetchPopularTags(fetcher: Fetcher) {
-  return fetcher<Tag[]>(`/tags/popular`);
+  return fetcher<Tag[]>(`/stats/popular-tags`);
 }
+
