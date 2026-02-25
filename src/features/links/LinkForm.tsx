@@ -56,7 +56,10 @@ export function LinkForm({ initial, collections, tags, submitLabel, onSubmit, on
       await onSubmit(values);
     } catch (error) {
       if (error instanceof ApiError) {
-        const fieldErrors = extractFieldErrors(error);
+        const fieldErrors = extractFieldErrors(error, {
+          tagIds: "tags",
+        });
+
         Object.entries(fieldErrors).forEach(([field, message]) => {
           setError(field as keyof LinkInput, { message });
         });

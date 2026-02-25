@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useAuth } from "@/features/auth/AuthProvider";
+import { extractFieldErrors, extractGeneralError } from "@/lib/problemDetails";
 import { loginSchema, LoginInput } from "@/lib/validation/login";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } from "@mui/material";
@@ -16,6 +17,8 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setError: setFieldError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -24,11 +27,21 @@ export default function LoginPage() {
 
   const onSubmit = async (values: LoginInput) => {
     setError(null);
+    clearErrors();
+
     try {
       await login(values.email, values.password);
       router.replace("/links");
-    } catch {
-      setError("Credenciais inválidas ou erro na autenticação.");
+    } catch (submissionError) {
+      const fieldErrors = extractFieldErrors(submissionError);
+      if (fieldErrors.email) {
+        setFieldError("email", { message: fieldErrors.email });
+      }
+      if (fieldErrors.password) {
+        setFieldError("password", { message: fieldErrors.password });
+      }
+
+      setError(extractGeneralError(submissionError) || "Invalid credentials or authentication failure.");
     }
   };
 

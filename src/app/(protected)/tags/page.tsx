@@ -26,7 +26,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { extractGeneralError } from "@/lib/problemDetails";
+import { extractFieldErrors, extractGeneralError } from "@/lib/problemDetails";
 
 export default function TagsPage() {
   const { fetcher } = useAuth();
@@ -61,15 +61,28 @@ export default function TagsPage() {
     handleSubmit,
     reset,
     setValue,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<TagInput>({ resolver: zodResolver(tagSchema), defaultValues: { name: "" } });
 
   const onSubmit = async (values: TagInput) => {
-    if (editingId) {
-      await updateMutation.mutateAsync({ id: editingId, name: values.name });
-    } else {
-      await createMutation.mutateAsync(values);
+    clearErrors();
+
+    try {
+      if (editingId) {
+        await updateMutation.mutateAsync({ id: editingId, name: values.name });
+      } else {
+        await createMutation.mutateAsync(values);
+      }
+    } catch (submissionError) {
+      const fieldErrors = extractFieldErrors(submissionError);
+      if (fieldErrors.name) {
+        setError("name", { message: fieldErrors.name });
+      }
+      throw submissionError;
     }
+
     reset({ name: "" });
     setEditingId(null);
   };
